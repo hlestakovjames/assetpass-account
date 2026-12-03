@@ -37,6 +37,7 @@ export type AccountUser = {
 };
 
 type LoginPayload = { accessToken: string; user: AccountUser };
+export type AccountSession = { id: string; createdAt: string; expiresAt: string; lastUsedAt: string | null; sourceIp: string | null; userAgent: string | null; isCurrent: boolean };
 type RefreshPayload = { accessToken: string };
 type ProfileInput = {
   firstName: string;
@@ -241,4 +242,20 @@ export async function resetPassword(token: string, newPassword: string): Promise
   const result = await payload<{ message?: unknown }>(response);
   if (!response.ok) throw new Error(errorMessage(result, "This reset link is invalid or has expired."));
   clearSession();
+}
+
+export async function listSessions(): Promise<AccountSession[]> {
+  const response = await apiFetch("/auth/sessions");
+  const result = await payload<AccountSession[] & { message?: unknown }>(response);
+  if (!response.ok || !Array.isArray(result)) {
+    throw new Error(errorMessage(result, "Unable to load active sessions."));
+  }
+  return result;
+}
+
+export async function revokeSession(sessionId: string, isCurrent: boolean): Promise<void> {
+  const response = await apiFetch(`/auth/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+  const result = await payload<{ message?: unknown }>(response);
+  if (!response.ok) throw new Error(errorMessage(result, "Unable to revoke this session."));
+  if (isCurrent) clearSession();
 }
