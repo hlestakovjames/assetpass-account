@@ -2,11 +2,6 @@ name: Account Center CI
 
 on:
   push:
-    branches:
-      - main
-      - "feat/**"
-      - "fix/**"
-      - "docs/**"
   pull_request:
     branches:
       - main
