@@ -3,8 +3,8 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  apiFetch, changePassword, login, logout, logoutAll, requestPasswordReset,
-  resetPassword, restoreSession, updateProfile, type AccountProfile, type AccountUser,
+  changePassword, login, logout, logoutAll, requestPasswordReset,
+  resetPassword, restoreSession, updateProfile, type AccountUser,
 } from "@/lib/auth-client";
 
 type Props = { mode?: "main" | "reset" };
@@ -27,6 +27,7 @@ function profileFrom(user: AccountUser) {
     phoneNumber: current?.phoneNumber ?? "",
     alternativePhone: current?.alternativePhone ?? "",
     countryCode: current?.countryCode ?? "KE",
+    countryName: current?.countryCode === "KE" || !current?.countryCode ? "Kenya" : current.countryCode,
     county: current?.county ?? "",
     city: current?.city ?? "",
     physicalAddress: current?.physicalAddress ?? "",
@@ -96,7 +97,7 @@ function ProfileEditor({ user, onSaved }: { user: AccountUser; onSaved: (user: A
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     try {
       const updated = await updateProfile({
-        ...profile, middleName: profile.middleName.trim() || null,
+        ...profile, countryName: profile.countryName.trim() || profile.countryCode, middleName: profile.middleName.trim() || null,
         alternativePhone: profile.alternativePhone.trim() || null,
         county: profile.county.trim() || null, city: profile.city.trim() || null,
         physicalAddress: profile.physicalAddress.trim() || null,
@@ -119,7 +120,7 @@ function ProfileEditor({ user, onSaved }: { user: AccountUser; onSaved: (user: A
         <label className={labelClass}>Primary phone *<input className={fieldClass} required type="tel" maxLength={40} autoComplete="tel" placeholder="+254712345678" value={profile.phoneNumber} onChange={e=>set("phoneNumber",e.target.value)} /></label>
         <label className={labelClass}>Alternative phone<input className={fieldClass} type="tel" maxLength={40} value={profile.alternativePhone} onChange={e=>set("alternativePhone",e.target.value)} /></label>
         <label className={labelClass}>Preferred contact method<select className={fieldClass} value={profile.preferredContactMethod} onChange={e=>set("preferredContactMethod",e.target.value as "email"|"phone")}><option value="email">Email</option><option value="phone">Phone</option></select></label>
-        <label className={labelClass}>Country code<input className={fieldClass} required minLength={2} maxLength={2} pattern="[A-Za-z]{2}" value={profile.countryCode} onChange={e=>set("countryCode",e.target.value.toUpperCase())} /><span className="mt-1 block text-xs text-slate-500">Two-letter ISO code, for example KE.</span></label>
+        <label className={labelClass}>Country name<input className={fieldClass} required maxLength={160} value={profile.countryName} onChange={e=>set("countryName",e.target.value)} /></label><label className={labelClass}>Country code<input className={fieldClass} required minLength={2} maxLength={2} pattern="[A-Za-z]{2}" value={profile.countryCode} onChange={e=>set("countryCode",e.target.value.toUpperCase())} /><span className="mt-1 block text-xs text-slate-500">Two-letter ISO code, for example KE.</span></label>
         <label className={labelClass}>County / region<input className={fieldClass} maxLength={160} value={profile.county} onChange={e=>set("county",e.target.value)} /></label>
         <label className={labelClass}>City / town<input className={fieldClass} maxLength={160} value={profile.city} onChange={e=>set("city",e.target.value)} /></label>
         <label className={labelClass+" sm:col-span-2"}>Physical address<textarea className={fieldClass} rows={2} maxLength={2000} value={profile.physicalAddress} onChange={e=>set("physicalAddress",e.target.value)} /></label>
