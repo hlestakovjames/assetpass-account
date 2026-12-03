@@ -16,13 +16,13 @@ The frontend uses the existing `/api/v1/auth` endpoints through the same-origin 
 
 - `GET /auth/csrf`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`
 - `POST /auth/logout`, `POST /auth/logout-all`
-- `GET /auth/sessions`, `DELETE /auth/sessions/:sessionId` (backend implementation is in [Backend PR #61](https://github.com/hlestakovjames/assetpass-backend/pull/61), pending review/merge)
+- `GET /auth/sessions`, `DELETE /auth/sessions/:sessionId` (backend implementation is in [Backend PR #62](https://github.com/hlestakovjames/assetpass-backend/pull/62), pending review/merge)
 - `PATCH /auth/profile`, `POST /auth/change-password`
 - `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm`
 
 The browser holds the short-lived access token in memory only. The refresh credential remains in the backend's host-only HttpOnly cookie. CSRF is bootstrapped from the backend and sent on cookie-authenticated mutations. No token is stored in localStorage, sessionStorage, URLs or client-readable cookies.
 
-The active-session inventory and individual-session revocation endpoints are being added in Backend PR #61. This frontend PR depends on that backend PR; do not merge or deploy the Account Center before the backend endpoints are merged and available. Session revocation targets the complete refresh-token family. Consent editing and invitation management APIs are not exposed here; their authoritative product workflows remain unchanged.
+The active-session inventory and individual-session revocation endpoints are being added in Backend PR #62. This frontend PR depends on that backend PR; do not merge or deploy the Account Center before the backend endpoints are merged and available. Session revocation targets the complete refresh-token family. Consent editing and invitation management APIs are not exposed here; their authoritative product workflows remain unchanged.
 
 ## Local development
 
