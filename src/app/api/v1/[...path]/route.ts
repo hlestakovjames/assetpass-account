@@ -87,6 +87,30 @@ async function readLimitedBody(request: Request, maximumBytes: number): Promise<
   return combined.buffer as ArrayBuffer;
 }
 
+function isAllowedAccountEndpoint(method: string, path: string[]): boolean {
+  const route = path.join("/");
+  const allowedExactRoutes: Record<string, string[]> = {
+    "GET": ["auth/csrf", "auth/me", "auth/sessions"],
+    "POST": [
+      "auth/login",
+      "auth/refresh",
+      "auth/logout",
+      "auth/logout-all",
+      "auth/change-password",
+      "auth/password-reset/request",
+      "auth/password-reset/confirm",
+    ],
+    "PATCH": ["auth/profile"],
+  };
+
+  if (allowedExactRoutes[method]?.includes(route)) return true;
+  return method === "DELETE" &&
+    path.length === 3 &&
+    path[0] === "auth" &&
+    path[1] === "sessions" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(path[2]);
+}
+
 async function proxy(request: NextRequest, context: RouteContext): Promise<Response> {
   let origins: ReturnType<typeof getOrigins>;
 
@@ -115,7 +139,15 @@ async function proxy(request: NextRequest, context: RouteContext): Promise<Respo
     return Response.json({ message: "Invalid API path." }, { status: 400 });
   }
 
+  if (!isAllowedAccountEndpoint(request.method, path)) {
+    return Response.json({ message: "This Account Center API operation is not available." }, { status: 404 });
+  }
+
   const incomingUrl = new URL(request.url);
+  if (incomingUrl.search) {
+    return Response.json({ message: "Query parameters are not supported for this Account Center API operation." }, { status: 400 });
+  }
+
   const targetUrl = new URL(
     `/api/v1/${path.map((part) => encodeURIComponent(part)).join("/")}${incomingUrl.search}`,
     origins.backendOrigin,
@@ -176,7 +208,6 @@ async function proxy(request: NextRequest, context: RouteContext): Promise<Respo
 }
 
 export const GET = proxy;
-export const HEAD = proxy;
 export const POST = proxy;
 export const PUT = proxy;
 export const PATCH = proxy;
