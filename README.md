@@ -56,7 +56,7 @@ GitHub Actions runs ESLint, TypeScript checking and the Next.js production build
 
 ## Security baseline
 
-- Same-origin Next.js BFF; backend origin is server-only. The proxy allowlists only the Account Center identity, profile, password, and session endpoints; it is not a general-purpose backend API tunnel.
+- Same-origin Next.js BFF; backend origin is server-only. The proxy allowlists only the Account Center identity, profile, password, and session endpoints; it is not a general-purpose backend API tunnel. Unsafe requests require the exact configured Account Center Origin.
 - Host-only HttpOnly refresh cookie; no shared parent-domain cookie.
 - Backend remains authoritative for identity, password, profile and session revocation.
 - No duplicate identity database or client-side token persistence.
