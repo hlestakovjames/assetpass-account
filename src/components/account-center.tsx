@@ -199,19 +199,19 @@ export default function AccountCenter({ mode = "main" }: Props) {
   const [user,setUser]=useState<AccountUser|null>(null);
   const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
   const [recover,setRecover]=useState(false);
-  const [resetToken,setResetToken]=useState("");
+  const [resetToken]=useState(()=>mode==="reset" && typeof window!=="undefined" ? window.location.hash.slice(1) : "");
   const [resetPasswordValue,setResetPasswordValue]=useState("");
   const [confirmValue,setConfirmValue]=useState("");
   const [resetError,setResetError]=useState("");
   const [resetSuccess,setResetSuccess]=useState(false);
   const [resetBusy,setResetBusy]=useState(false);
   useEffect(()=>{
-    if(mode==="reset"){setResetToken(window.location.hash.slice(1));setStatus("ready");return;}
+    if(mode==="reset") return;
     let active=true;
     restoreSession().then(value=>{if(active){setUser(value);setStatus("ready");}}).catch(()=>{if(active)setStatus("error");});
     return ()=>{active=false;};
   },[mode]);
-  if(status==="loading") return <main className="grid min-h-screen place-items-center text-sm text-slate-600">Loading your secure account…</main>;
+  if(mode==="main" && status==="loading") return <main className="grid min-h-screen place-items-center text-sm text-slate-600">Loading your secure account…</main>;
   if(mode==="reset") {
     async function submit(event:FormEvent){event.preventDefault();setResetError("");if(!resetToken){setResetError("The reset link is missing its token. Request a new link.");return;}if(resetPasswordValue!==confirmValue){setResetError("The new passwords do not match.");return;}if(resetPasswordValue.length<12){setResetError("Use a password containing at least 12 characters.");return;}setResetBusy(true);try{await resetPassword(resetToken,resetPasswordValue);setResetSuccess(true);window.history.replaceState(null,"",window.location.pathname);}catch(cause){setResetError(messageOf(cause,"Unable to reset your password."));}finally{setResetBusy(false);}}
     return <main className="grid min-h-screen place-items-center px-5 py-12"><section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm"><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-700">Account recovery</p><h1 className="mt-3 text-3xl font-semibold">Choose a new password</h1>{resetSuccess?<div className="mt-6 space-y-4"><Notice tone="success">Your password has been reset. Sign in using your new password.</Notice><Link className={buttonClass} href="/">Continue to sign in</Link></div>:<form onSubmit={submit} className="mt-6 space-y-4"><p className="text-sm leading-6 text-slate-600">Reset links expire after 15 minutes and can be used once.</p><label className={labelClass}>New password<input className={fieldClass} type="password" minLength={12} maxLength={1024} required value={resetPasswordValue} onChange={e=>setResetPasswordValue(e.target.value)} /></label><label className={labelClass}>Confirm new password<input className={fieldClass} type="password" minLength={12} maxLength={1024} required value={confirmValue} onChange={e=>setConfirmValue(e.target.value)} /></label>{resetError&&<Notice>{resetError}</Notice>}<button className={buttonClass} disabled={resetBusy}>{resetBusy?"Resetting…":"Reset password"}</button></form>}</section></main>;
