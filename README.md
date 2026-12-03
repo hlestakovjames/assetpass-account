@@ -16,6 +16,7 @@ The frontend uses the existing `/api/v1/auth` endpoints through the same-origin 
 
 - `GET /auth/csrf`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`
 - `POST /auth/logout`, `POST /auth/logout-all`
+- `GET /auth/sessions`, `DELETE /auth/sessions/:sessionId` (backend implementation is in [Backend PR #61](https://github.com/hlestakovjames/assetpass-backend/pull/61), pending review/merge)
 - `PATCH /auth/profile`, `POST /auth/change-password`
 - `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm`
 
