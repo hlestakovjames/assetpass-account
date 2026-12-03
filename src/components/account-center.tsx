@@ -3,8 +3,8 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  changePassword, login, logout, logoutAll, requestPasswordReset,
-  resetPassword, restoreSession, updateProfile, type AccountUser,
+  changePassword, login, logout, logoutAll, listSessions, requestPasswordReset,
+  resetPassword, restoreSession, revokeSession, updateProfile, type AccountSession, type AccountUser,
 } from "@/lib/auth-client";
 
 type Props = { mode?: "main" | "reset" };
@@ -171,18 +171,57 @@ function SecurityPanel({ onSignedOut }: { onSignedOut: () => void }) {
   </section>;
 }
 
+
+function SessionsPanel({ onSignedOut }: { onSignedOut: () => void }) {
+  const [sessions,setSessions]=useState<AccountSession[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [busyId,setBusyId]=useState("");
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  useEffect(()=>{
+    let active=true;
+    listSessions().then(items=>{if(active)setSessions(items);})
+      .catch(cause=>{if(active)setError(messageOf(cause,"Unable to load active sessions."));})
+      .finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  async function revoke(item: AccountSession) {
+    const prompt = item.isCurrent
+      ? "Sign out this current Account Center session?"
+      : "Revoke this session? It will no longer be able to refresh its credentials.";
+    if(!window.confirm(prompt)) return;
+    setBusyId(item.id);setError("");setNotice("");
+    try {
+      await revokeSession(item.id,item.isCurrent);
+      if(item.isCurrent){onSignedOut();return;}
+      setSessions(current=>current.filter(session=>session.id!==item.id));
+      setNotice("The selected session and its refresh-token family were revoked.");
+    } catch(cause) { setError(messageOf(cause,"Unable to revoke this session.")); }
+    finally { setBusyId(""); }
+  }
+  return <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <p className="text-xs font-bold uppercase tracking-[.18em] text-sky-700">Account security</p>
+    <h2 className="mt-2 text-2xl font-semibold">Active sessions</h2>
+    <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">Review active AssetPass sign-in sessions. Revoking a session invalidates its complete refresh-token family. The current session is identified using the backend session claim.</p>
+    {error&&<div className="mt-5"><Notice>{error}</Notice></div>}
+    {notice&&<div className="mt-5"><Notice tone="success">{notice}</Notice></div>}
+    {loading?<p className="mt-6 text-sm text-slate-500">Loading active sessions…</p>:sessions.length===0?<p className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No active sessions were returned by the identity service.</p>:<ul className="mt-6 divide-y divide-slate-100">{sessions.map(session=><li key={session.id} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{session.userAgent||"Unidentified browser or device"}</p>{session.isCurrent&&<span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">This session</span>}</div><p className="mt-1 text-xs leading-5 text-slate-500">Started {new Date(session.createdAt).toLocaleString()} · Last used {session.lastUsedAt?new Date(session.lastUsedAt).toLocaleString():"Not recorded"}</p><p className="mt-1 text-xs text-slate-500">IP address: {session.sourceIp||"Not recorded"} · Expires {new Date(session.expiresAt).toLocaleString()}</p></div><button onClick={()=>revoke(session)} disabled={busyId===session.id} className="min-h-10 shrink-0 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 disabled:opacity-50">{busyId===session.id?"Revoking…":session.isCurrent?"Sign out this session":"Revoke session"}</button></li>)}</ul>}
+    <p className="mt-5 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Session metadata is provided by the backend. Browser and IP details may be approximate when network proxies are involved.</p>
+  </section>;
+}
+
 function Dashboard({ user, onUser, onSignOut }: { user: AccountUser; onUser: (user: AccountUser)=>void; onSignOut:()=>void }) {
-  const [tab,setTab]=useState<"overview"|"profile"|"security">("overview");
+  const [tab,setTab]=useState<"overview"|"profile"|"security"|"sessions">("overview");
   const [signingOut,setSigningOut]=useState(false);
   const organizations=useMemo(()=>user.organizations??[],[user.organizations]);
   async function signOut() { setSigningOut(true); try { await logout(); onSignOut(); } finally { setSigningOut(false); } }
-  const tabs=[["overview","Overview"],["profile","Personal profile"],["security","Security"]] as const;
+  const tabs=[["overview","Overview"],["profile","Personal profile"],["security","Security"],["sessions","Sessions"]] as const;
   return <main className="min-h-screen">
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8"><Link href="/" className="flex items-center gap-3 font-bold tracking-tight"><span className="grid size-9 place-items-center rounded-xl bg-sky-800 text-lg text-white">A</span><span>AssetPass <span className="font-medium text-slate-500">Account Center</span></span></Link><button onClick={signOut} disabled={signingOut} className="text-sm font-semibold text-slate-600 hover:text-slate-950">{signingOut?"Signing out…":"Sign out"}</button></div></header>
     <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-700">Central identity</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome, {user.fullName.split(" ")[0]||"back"}</h1><p className="mt-2 text-sm text-slate-600">{user.email}</p></div><div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm"><span className="text-slate-500">Account status</span><p className="mt-1 font-semibold capitalize">{user.status.toLowerCase()}</p></div></div>
       <nav className="mt-8 flex gap-2 overflow-x-auto border-b border-slate-200" aria-label="Account sections">{tabs.map(([key,label])=><button key={key} onClick={()=>setTab(key)} className={`whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold ${tab===key?"border-sky-700 text-sky-800":"border-transparent text-slate-500 hover:text-slate-900"}`}>{label}</button>)}</nav>
-      <div className="mt-7">{tab==="profile"?<ProfileEditor user={user} onSaved={onUser}/>:tab==="security"?<SecurityPanel onSignedOut={onSignOut}/>:<div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+      <div className="mt-7">{tab==="profile"?<ProfileEditor user={user} onSaved={onUser}/>:tab==="security"?<SecurityPanel onSignedOut={onSignOut}/>:tab==="sessions"?<SessionsPanel onSignedOut={onSignOut}/>:<div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-700">Identity overview</p><h2 className="mt-2 text-xl font-semibold">Your connected AssetPass relationships</h2><div className="mt-5 divide-y divide-slate-100">
           <div className="flex items-center justify-between py-4"><div><p className="font-semibold">AssetPass App</p><p className="mt-1 text-xs text-slate-500">Individual, Organisation and Platform workspaces</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${user.applicationEntitlements?.assetpassApp?.active?"bg-emerald-50 text-emerald-800":"bg-slate-100 text-slate-600"}`}>{user.applicationEntitlements?.assetpassApp?.active?"Enabled":"Not enabled"}</span></div>
           <div className="flex items-center justify-between py-4"><div><p className="font-semibold">Marketplace</p><p className="mt-1 text-xs text-slate-500">Marketplace participation entitlement</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${user.applicationEntitlements?.marketplace?.active?"bg-emerald-50 text-emerald-800":"bg-slate-100 text-slate-600"}`}>{user.applicationEntitlements?.marketplace?.active?"Enabled":"Not enabled"}</span></div>
