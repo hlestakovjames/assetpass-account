@@ -4,7 +4,7 @@ The standalone central account-management application for AssetPass. It reuses t
 
 ## Product boundary
 
-- **Account Center:** sign-in, central personal profile, password change/recovery, sign out and sign out-all, plus a read-only overview of App/Marketplace entitlements and organisation memberships.
+- **Account Center:** sign-in, central personal profile, password change/recovery, sign out and sign out-all, active-session inventory and per-session revocation, plus a read-only overview of App/Marketplace entitlements and organisation memberships.
 - **AssetPass App:** Individual, Organisation and Platform workspaces and their operational workflows.
 - **AssetPass Marketplace:** Marketplace participation, seller/listing and Marketplace Administrator operations.
 
@@ -22,7 +22,7 @@ The frontend uses the existing `/api/v1/auth` endpoints through the same-origin 
 
 The browser holds the short-lived access token in memory only. The refresh credential remains in the backend's host-only HttpOnly cookie. CSRF is bootstrapped from the backend and sent on cookie-authenticated mutations. No token is stored in localStorage, sessionStorage, URLs or client-readable cookies.
 
-The backend does not currently expose an active-session inventory or single-session revocation API. The Account Center therefore offers the supported global sign-out action, but does not display fabricated device/session rows. Consent editing and invitation management APIs are also not exposed here; their authoritative product workflows remain unchanged.
+The active-session inventory and individual-session revocation endpoints are being added in Backend PR #61. This frontend PR depends on that backend PR; do not merge or deploy the Account Center before the backend endpoints are merged and available. Session revocation targets the complete refresh-token family. Consent editing and invitation management APIs are not exposed here; their authoritative product workflows remain unchanged.
 
 ## Local development
 
@@ -60,7 +60,7 @@ GitHub Actions runs ESLint, TypeScript checking and the Next.js production build
 - Host-only HttpOnly refresh cookie; no shared parent-domain cookie.
 - Backend remains authoritative for identity, password, profile and session revocation.
 - No duplicate identity database or client-side token persistence.
-- No fake profile, device/session inventory, invitation or consent data.
+- No fabricated profile, device/session, invitation or consent data; session rows come from authenticated backend responses.
 - All account pages are non-indexable.
 
 See the central Account Center architecture proposal in `assetpass-docs/identity/central-account-center-architecture.md`.
