@@ -126,7 +126,11 @@ async function proxy(request: NextRequest, context: RouteContext): Promise<Respo
   }
 
   const suppliedOrigin = request.headers.get("origin");
-  if (suppliedOrigin && suppliedOrigin !== origins.publicOrigin) {
+  const unsafeMethod = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method.toUpperCase());
+  if (
+    (suppliedOrigin && suppliedOrigin !== origins.publicOrigin) ||
+    (unsafeMethod && suppliedOrigin !== origins.publicOrigin)
+  ) {
     return Response.json({ message: "Untrusted request origin." }, { status: 403 });
   }
 
