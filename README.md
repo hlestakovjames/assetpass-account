@@ -20,13 +20,13 @@ The frontend uses the existing `/api/v1/auth` endpoints through the same-origin 
 
 - `GET /auth/csrf`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`
 - `POST /auth/logout`, `POST /auth/logout-all`
-- `GET /auth/sessions`, `DELETE /auth/sessions/:sessionId` (backend implementation is in [Backend PR #62](https://github.com/hlestakovjames/assetpass-backend/pull/62), pending review/merge)
+- `GET /auth/sessions`, `DELETE /auth/sessions/:sessionId` (implemented on backend `main` in [Backend PR #62](https://github.com/hlestakovjames/assetpass-backend/pull/62))
 - `PATCH /auth/profile`, `POST /auth/change-password`
 - `POST /auth/password-reset/request`, `POST /auth/password-reset/confirm`
 
 The browser holds the short-lived access token in memory only. The refresh credential remains in the backend's host-only HttpOnly cookie. CSRF is bootstrapped from the backend and sent on cookie-authenticated mutations. No token is stored in localStorage, sessionStorage, URLs or client-readable cookies.
 
-The active-session inventory and individual-session revocation endpoints are being added in Backend PR #62. This frontend PR depends on that backend PR; do not merge or deploy the Account Center before the backend endpoints are merged and available. Session revocation targets the complete refresh-token family. Consent editing and invitation management APIs are not exposed here; their authoritative product workflows remain unchanged.
+The active-session inventory and individual-session revocation endpoints are merged in Backend PR #62 and are available in backend `main`. The Account Center UI consumes the authenticated user's sessions; revocation targets the selected refresh-token family and is audited. Session revocation targets the complete refresh-token family. Consent editing and invitation management APIs are not exposed here; their authoritative product workflows remain unchanged.
 
 ## Local development
 
@@ -52,7 +52,7 @@ For production, configure the Account Center origin as an exact trusted backend 
 
 Vercel Git deployments are restricted by `vercel.json` to `main`. Feature and pull-request branches remain eligible for GitHub Actions validation but must not create Vercel deployments.
 
-No Vercel project, custom domain, production environment variables, DNS or deployment has been configured yet. The checked-in branch policy takes effect only after a Vercel project is connected.
+The repository includes a `vercel.json` Git deployment restriction that enables `main` only. This repository cannot establish whether an external Vercel project, custom domain, production environment variables, DNS or deployment is configured; verify those in the hosting account before describing the Account Center as deployed or publicly enabled. The checked-in branch policy takes effect when the repository is connected to a Vercel project.
 
 ## Validation
 
@@ -67,4 +67,4 @@ GitHub Actions runs ESLint, TypeScript checking and the Next.js production build
 - No fabricated profile, device/session, invitation or consent data; session rows come from authenticated backend responses.
 - All account pages are non-indexable.
 
-See the central Account Center architecture proposal in `assetpass-docs/identity/central-account-center-architecture.md`.
+See the current central Account Center architecture in `assetpass-docs/identity/central-account-center-architecture.md` and the 4 December source/documentation alignment audit.
