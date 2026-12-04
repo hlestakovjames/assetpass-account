@@ -2,6 +2,10 @@
 
 The standalone central account-management application for AssetPass. It reuses the existing backend identity, profile, password and refresh-session services. It does not create a second identity store.
 
+## AssetPass brand assets
+
+The Account Center uses the shared AssetPass visual identity. Keep the official transparent wordmark at `public/brand/assetpass-wordmark.png` and the orbiting emblem at `public/brand/assetpass-emblem.png`. The wordmark is used in the sign-in and authenticated account headers; the emblem is used for the browser favicon, shortcut icon and Apple touch icon. Source assets are maintained in `assetpass-app/public/brand/`; copy the approved files rather than recreating or recolouring the logo. Preserve transparent backgrounds and aspect ratios.
+
 ## Product boundary
 
 - **Account Center:** sign-in, central personal profile, password change/recovery, sign out and sign out-all, active-session inventory and per-session revocation, plus a read-only overview of App/Marketplace entitlements and organisation memberships.
