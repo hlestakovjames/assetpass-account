@@ -8,6 +8,12 @@ export const metadata: Metadata = {
     template: "%s | Account Center | AssetPass",
   },
   description: "Manage your central AssetPass identity and account security.",
+  applicationName: "AssetPass Account Center",
+  icons: {
+    icon: [{ url: "/brand/assetpass-emblem.png", type: "image/png" }],
+    shortcut: ["/brand/assetpass-emblem.png"],
+    apple: [{ url: "/brand/assetpass-emblem.png", type: "image/png" }],
+  },
   robots: {
     index: false,
     follow: false,
