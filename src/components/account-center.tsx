@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import BrandLockup from "@/components/brand-lockup";
 import {
   changePassword, login, logout, logoutAll, listSessions, requestPasswordReset,
   resetPassword, restoreSession, revokeSession, updateProfile, type AccountSession, type AccountUser,
@@ -217,7 +218,7 @@ function Dashboard({ user, onUser, onSignOut }: { user: AccountUser; onUser: (us
   async function signOut() { setSigningOut(true); try { await logout(); onSignOut(); } finally { setSigningOut(false); } }
   const tabs=[["overview","Overview"],["profile","Personal profile"],["security","Security"],["sessions","Sessions"]] as const;
   return <main className="min-h-screen">
-    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8"><Link href="/" className="flex items-center gap-3 font-bold tracking-tight"><span className="grid size-9 place-items-center rounded-xl bg-sky-800 text-lg text-white">A</span><span>AssetPass <span className="font-medium text-slate-500">Account Center</span></span></Link><button onClick={signOut} disabled={signingOut} className="text-sm font-semibold text-slate-600 hover:text-slate-950">{signingOut?"Signing out…":"Sign out"}</button></div></header>
+    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8"><BrandLockup /><button onClick={signOut} disabled={signingOut} className="text-sm font-semibold text-slate-600 hover:text-slate-950">{signingOut?"Signing out…":"Sign out"}</button></div></header>
     <div className="mx-auto max-w-6xl px-5 py-9 sm:px-8">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-700">Central identity</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome, {user.fullName.split(" ")[0]||"back"}</h1><p className="mt-2 text-sm text-slate-600">{user.email}</p></div><div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm"><span className="text-slate-500">Account status</span><p className="mt-1 font-semibold capitalize">{user.status.toLowerCase()}</p></div></div>
       <nav className="mt-8 flex gap-2 overflow-x-auto border-b border-slate-200" aria-label="Account sections">{tabs.map(([key,label])=><button key={key} onClick={()=>setTab(key)} className={`whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold ${tab===key?"border-sky-700 text-sky-800":"border-transparent text-slate-500 hover:text-slate-900"}`}>{label}</button>)}</nav>
@@ -257,5 +258,5 @@ export default function AccountCenter({ mode = "main" }: Props) {
   }
   if(status==="error") return <main className="grid min-h-screen place-items-center px-5"><section className="max-w-md rounded-2xl border border-rose-200 bg-white p-6"><Notice>We could not restore your session. Check your connection and retry.</Notice><button className={buttonClass+" mt-4"} onClick={()=>window.location.reload()}>Retry</button></section></main>;
   if(user) return <Dashboard user={user} onUser={setUser} onSignOut={()=>{setUser(null);setStatus("ready");}} />;
-  return <main className="flex min-h-screen flex-col bg-slate-50"><header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8"><Link href="/" className="flex items-center gap-3 font-bold"><span className="grid size-9 place-items-center rounded-xl bg-sky-800 text-lg text-white">A</span>AssetPass <span className="font-medium text-slate-500">Account Center</span></Link><span className="text-xs text-slate-500">Secure central account access</span></header><div className="flex flex-1 items-center justify-center px-5 py-10">{recover?<PasswordResetRequest onBack={()=>setRecover(false)}/>:<LoginPanel onRecover={()=>setRecover(true)}/>}</div><footer className="py-6 text-center text-xs text-slate-500">Use your existing AssetPass identity · App and Marketplace remain separate products</footer></main>;
+  return <main className="flex min-h-screen flex-col bg-slate-50"><header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8"><BrandLockup /><span className="text-xs text-slate-500">Secure central account access</span></header><div className="flex flex-1 items-center justify-center px-5 py-10">{recover?<PasswordResetRequest onBack={()=>setRecover(false)}/>:<LoginPanel onRecover={()=>setRecover(true)}/>}</div><footer className="py-6 text-center text-xs text-slate-500">Use your existing AssetPass identity · App and Marketplace remain separate products</footer></main>;
 }
